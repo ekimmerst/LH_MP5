@@ -17,6 +17,7 @@ function M:SetScript(k,v) self.scripts[k]=v end
 function M:RegisterEvent() end
 function M:EnableMouse(v) self.mouse=v end
 function M:SetParent(p) self.parent=p end
+function M:GetParent() return self.parent end
 function M:ClearAllPoints() self.point=nil end
 function M:SetAllPoints(p) self.allPoints=p end
 function M:SetPoint(...) self.point={...} end
@@ -85,14 +86,30 @@ assert(overlay and spark and not overlay.mouse and not spark.shown)
 LH_Tweaks.category={};LH_Tweaks:RegisterModulePage('LH_MP5')
 local setting=registry.LH_MP5_enabled
 assert(registered.parent==LH_Tweaks.category and registered.title=='LH MP5')
-assert(setting.default and setting.get() and #registered.layout.rows==2)
+assert(setting.default and setting.get() and #registered.layout.rows==3)
+local personalSetting=registry.LH_MP5_showPersonalResourceBar
+assert(personalSetting and not personalSetting.default and not personalSetting.get())
+personal=CreateFrame('Frame')
+personal.PowerBar=CreateFrame('StatusBar',nil,personal)
+PersonalResourceDisplayFrame=personal
+personalSetting.set(true)
+assert(personalSetting.get() and LH_MP5DB.showPersonalResourceBar and notices.LH_MP5_showPersonalResourceBar>0)
+local personalSpark
+for _,f in ipairs(frames) do if f.parent==personal.PowerBar then personalSpark=f.spark end end
+assert(personalSpark and not personalSpark.shown)
 SlashCmdList.LH_MP5();assert(opened=='LH MP5')
 cast();assert(spark.shown and spark.point[4]==120 and spark.height==24)
+assert(personalSpark.shown and personalSpark.point[4]==120)
 tick(102.5);assert(spark.point[4]==60)
+assert(personalSpark.point[4]==60)
+personal.PowerBar.shown=false;tick(103);assert(not personalSpark.shown and spark.shown)
+personal.PowerBar.shown=true;tick(103.1);assert(personalSpark.shown)
+personalSetting.set(false);assert(not personalSpark.shown and spark.shown)
+personalSetting.set(true);assert(personalSpark.shown)
 -- Free casts and wand shots preserve the existing timer.
 cost=0;cast(5019);tick(104);assert(spark.point[4]==24)
 cost=20;cast();tick(106.5);assert(spark.point[4]==60,'Paid cast did not restart timer')
-setting.set(false);assert(not spark.shown and not LH_MP5DB.enabled)
+setting.set(false);assert(not spark.shown and not personalSpark.shown and not LH_MP5DB.enabled)
 clock=107;cast();tick(108);assert(not spark.shown)
 SlashCmdList.LH_MP5(' ON ');tick(108.1);assert(not spark.shown,'Enabling resumed old timer')
 assert(setting.get() and notices.LH_MP5_enabled>0)
@@ -117,7 +134,7 @@ setting.set(setting.default);assert(setting.get())
 LH_MP5DB.enabled=false;fire('ADDON_LOADED','LH_MP5');fire('PLAYER_ENTERING_WORLD');cast()
 assert(not setting.get() and not spark.shown,'Saved disabled mode lost')
 ''')
-    print(f'PASS: {layout} mana bar, host settings, defaults, timer movement/restarts, disable/re-enable, free spells, resource changes, protected values and saved mode')
+    print(f'PASS: {layout} mana bar, Personal Resource Bar visibility and option, host settings, defaults, timer movement/restarts, disable/re-enable, free spells, resource changes, protected values and saved mode')
 
 for ext in ('png', 'tga'):
     assert (addon / f'Media/Icon.{ext}').read_bytes() == (core / f'Icon.{ext}').read_bytes()

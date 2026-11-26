@@ -3,14 +3,18 @@ local Addon = {}
 LH_MP5 = Addon
 local DURATION = 5
 local driver = CreateFrame("Frame")
-local overlay, spark, bar, castEnd
+local overlay, spark, bar, personalOverlay, personalSpark, personalBar, castEnd
 
 local function InitializeSettings()
     LH_MP5DB = type(LH_MP5DB) == "table" and LH_MP5DB or {}
     LH_MP5DB.enabled = LH_MP5DB.enabled ~= false
+    LH_MP5DB.showPersonalResourceBar = LH_MP5DB.showPersonalResourceBar == true
 end
 
 function Addon:IsEnabled() return type(LH_MP5DB) ~= "table" or LH_MP5DB.enabled ~= false end
+function Addon:ShowPersonalResourceBar()
+    return type(LH_MP5DB) == "table" and LH_MP5DB.showPersonalResourceBar == true
+end
 
 local function Readable(value)
     if issecretvalue and issecretvalue(value) then return false end
@@ -38,34 +42,62 @@ local function CostsMana(spellID)
     return false
 end
 
+local function AttachSpark(target, currentOverlay, currentSpark)
+    if not currentOverlay then
+        currentOverlay = CreateFrame("Frame", nil, target)
+        currentOverlay:EnableMouse(false)
+        currentOverlay:SetAllPoints(target)
+        currentSpark = currentOverlay:CreateTexture(nil, "OVERLAY")
+        currentSpark:SetTexture("Interface\\CastingBar\\UI-CastingBar-Spark")
+        currentSpark:SetBlendMode("ADD")
+        currentSpark:SetAlpha(0.65)
+        currentSpark:Hide()
+    end
+    if currentOverlay:GetParent() ~= target then
+        currentOverlay:SetParent(target)
+        currentOverlay:ClearAllPoints()
+        currentOverlay:SetAllPoints(target)
+    end
+    currentOverlay:SetFrameLevel(target:GetFrameLevel() + 5)
+    return currentOverlay, currentSpark
+end
+
 local function Attach()
     local player = PlayerFrame
     local main = player and player.PlayerFrameContent
         and player.PlayerFrameContent.PlayerFrameContentMain
     local target = PlayerFrameManaBar or (player and player.manabar)
         or (main and main.ManaBarArea and main.ManaBarArea.ManaBar)
-    if not target then return end
-    if not overlay then
-        overlay = CreateFrame("Frame", nil, target)
-        overlay:EnableMouse(false)
-        spark = overlay:CreateTexture(nil, "OVERLAY")
-        spark:SetTexture("Interface\\CastingBar\\UI-CastingBar-Spark")
-        spark:SetBlendMode("ADD")
-        spark:SetAlpha(0.65)
-        spark:Hide()
-    end
-    if bar ~= target then
-        overlay:SetParent(target)
-        overlay:ClearAllPoints()
-        overlay:SetAllPoints(target)
+    if target then
+        overlay, spark = AttachSpark(target, overlay, spark)
         bar = target
     end
-    overlay:SetFrameLevel(bar:GetFrameLevel() + 5)
+    if Addon:ShowPersonalResourceBar() then
+        local personal = PersonalResourceDisplayFrame
+        local powerBar = personal and personal.PowerBar
+        if powerBar then
+            personalOverlay, personalSpark = AttachSpark(powerBar, personalOverlay, personalSpark)
+            personalBar = powerBar
+        end
+    end
 end
 
 local function Reset()
     castEnd = nil
     if spark then spark:Hide() end
+    if personalSpark then personalSpark:Hide() end
+end
+
+local function UpdateSpark(target, targetOverlay, targetSpark, remaining)
+    if not targetSpark then return end
+    if target and target:IsShown() then
+        targetSpark:SetSize(16, target:GetHeight() * 2)
+        targetSpark:ClearAllPoints()
+        targetSpark:SetPoint("CENTER", targetOverlay, "LEFT", target:GetWidth() * remaining / DURATION, 0)
+        targetSpark:Show()
+    else
+        targetSpark:Hide()
+    end
 end
 
 local function Update()
@@ -78,14 +110,11 @@ local function Update()
     local remaining = castEnd - GetTime()
     if remaining <= 0 then
         Reset()
-    elseif spark then
-        if bar:IsShown() then
-            spark:SetSize(16, bar:GetHeight() * 2)
-            spark:ClearAllPoints()
-            spark:SetPoint("CENTER", overlay, "LEFT", bar:GetWidth() * remaining / DURATION, 0)
-            spark:Show()
-        else
-            spark:Hide()
+    else
+        UpdateSpark(bar, overlay, spark, remaining)
+        if Addon:ShowPersonalResourceBar() then
+            if not personalBar then Attach() end
+            UpdateSpark(personalBar, personalOverlay, personalSpark, remaining)
         end
     end
 end
@@ -94,6 +123,18 @@ function Addon:SetEnabled(enabled)
     InitializeSettings()
     LH_MP5DB.enabled = enabled == true
     if LH_MP5DB.enabled then Attach() else Reset() end
+    if self.RefreshSettings then self:RefreshSettings() end
+end
+
+function Addon:SetShowPersonalResourceBar(enabled)
+    InitializeSettings()
+    LH_MP5DB.showPersonalResourceBar = enabled == true
+    if LH_MP5DB.showPersonalResourceBar and self:IsEnabled() then
+        Attach()
+        Update()
+    elseif personalSpark then
+        personalSpark:Hide()
+    end
     if self.RefreshSettings then self:RefreshSettings() end
 end
 

@@ -4,9 +4,9 @@
 ## Group: LH_Tweaks
 ## X-Part-Of: LH_Tweaks
 ## IconTexture: Interface\AddOns\LH_MP5\Media\Icon
-## Notes: Estimated five-second timer on the Blizzard player mana bar.
+## Notes: Estimated five-second timer on the player mana bar, optionally also on the Personal Resource Bar.
 ## Author: LH_MP5
-## Version: 1.4.0
+## Version: 1.4.1
 ## SavedVariablesPerCharacter: LH_MP5DB
 
 LH_MP5.lua

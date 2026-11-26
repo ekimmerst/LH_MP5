@@ -10,11 +10,12 @@
   <li>Shows an estimated five-second timer after a successful spell with a reported mana cost.</li>
   <li>Ignores free spells and wand shots, and stays hidden while you use another resource.</li>
   <li>Clears the current timer when disabled and waits for the next qualifying spell when enabled again.</li>
+  <li>Can also show the spark on the Personal Resource Bar's mana bar while that bar is visible.</li>
 </ul>
 
 <h2 style="color: #c78be6;">Settings</h2>
 
-<p>Open <strong>Options → AddOns → LH Tweaks → LH MP5</strong> to turn the timer on or off. It is enabled by default and the choice is saved per character. The timer is an estimate, so treat it as a visual guide.</p>
+<p>Open <strong>Options → AddOns → LH Tweaks → LH MP5</strong> to turn the timer on or off and optionally show its spark on the Personal Resource Bar's mana bar. The timer is enabled by default; the Personal Resource Bar spark is disabled by default. Both choices are saved per character. The timer is an estimate, so treat it as a visual guide.</p>
 
 <h2 style="color: #73c9c4;">More LH addons</h2>
 
@@ -45,10 +46,10 @@
 
 <h2 style="color: #73c9c4;">Changelog</h2>
 
-<p><strong>1.4.0 - Forever</strong></p>
+<p><strong>1.4.1 - Forever</strong></p>
 
 <ul>
-  <li>No gameplay changes in this Forever branch; the estimated five-second mana timer remains available.</li>
+  <li>Added an option to show the timer spark on the Personal Resource Bar's mana bar when it is visible.</li>
 </ul>
 
 <hr>
